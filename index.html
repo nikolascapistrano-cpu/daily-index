@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f3ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Daily Index">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Daily Index</title>
+<style>
+:root{--cream:#f5f3ea;--paper:#fffefa;--sage:#e3e9dc;--sage2:#dce6d6;--green:#55765b;--deep:#405c46;--muted:#77816f;--yellow:#dcc36f;--beige:#b69d7a;--red:#c66d63;--ink:#41483f;--line:#e5e5dc;--shadow:0 18px 55px #2633222b}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0} .app{max-width:1200px;margin:auto;padding:22px 18px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.brand h1{margin:0;color:var(--deep);font:600 30px/1.1 Georgia,serif;letter-spacing:-.6px}.brand p{margin:5px 0 0;color:#858a7d;font-size:10px;letter-spacing:1.8px}
+.pill{background:#e5ebdf;color:var(--deep);border-radius:30px;padding:7px 12px;font-size:11px;font-weight:650}
+.panel{background:var(--paper);border:1px solid #e9e8df;border-radius:22px;padding:18px;margin-bottom:16px;box-shadow:0 3px 16px #3c48350a}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.toolbar h2{margin:0;color:var(--deep);font:600 23px Georgia,serif}.sub{font-size:12px;color:#899083;margin-top:4px}
+.month-controls{display:flex;align-items:center;gap:8px}.month-controls select{background:#f4f4ed;border:1px solid #e4e6dc;border-radius:11px;padding:9px 10px;color:var(--deep);font-weight:600}.navbtn{background:#e8eee3;color:var(--deep);border-radius:11px;width:36px;height:36px;font-size:20px}
+.filters{display:flex;gap:7px;overflow:auto;padding:2px 0 12px}.filter{white-space:nowrap;background:#f2f2ec;color:#737b6e;border-radius:10px;padding:8px 12px;font-size:12px}.filter.active{background:var(--sage2);color:var(--deep);font-weight:700}
+.grid-scroll{overflow-x:auto;padding-bottom:8px}.habit-grid{min-width:780px}.grid-row{display:grid;grid-template-columns:150px repeat(var(--days), minmax(22px,1fr));gap:5px;align-items:center;margin:5px 0}.grid-row.header{margin-bottom:10px}.habit-label{font-size:12px;color:#596252;padding-right:6px}.habit-label small{display:block;font-size:10px;color:#969b90;margin-top:2px}.dayhead{text-align:center;color:#858b7f;font-size:10px;padding:5px 0}.dayhead.today{color:var(--deep);font-weight:800;background:#e7eee1;border-radius:8px}
+.cell{height:27px;min-width:22px;border-radius:8px;background:var(--sage);transition:transform .12s,filter .12s}.cell:active{transform:scale(.92)}.cell.done{background:var(--green)}.cell.partial{background:var(--yellow)}.cell.bad{background:var(--red)}.cell:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:#82887c;font-size:11px;margin-top:12px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.note{font-size:11px;color:#8b9084;margin-top:10px}
+.chart-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:#737b6e}.swatch{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.chart-wrap{margin-top:12px}.chart-labels{display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.5px;margin-bottom:6px}.chart-row{display:grid;grid-template-columns:28px minmax(0,1fr) 34px;gap:7px;align-items:stretch}.axis{display:flex;flex-direction:column;justify-content:space-between;font-size:10px;color:#858d7f;text-align:center;padding:4px 0}.axis.right{color:#a48b68}.plot{width:100%;height:190px;overflow:visible}.xlabels{display:flex;justify-content:space-between;padding:3px 39px 0;font-size:10px;color:#92978c}
+.entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}.field input{width:100%;padding:11px 12px;border:1px solid #e4e5dc;border-radius:11px;background:#fafaf6;color:var(--ink)}.field small{display:block;color:#92978b;font-size:10px;margin-top:4px}.save{margin-top:12px;width:100%;background:var(--green);color:white;border-radius:12px;padding:12px;font-weight:700}.selected-date{font-size:12px;color:#858b7f}
+footer{text-align:center;color:#969b90;font-size:11px;padding:12px}
+.backdrop{position:fixed;inset:0;background:#26332266;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.backdrop.open{display:flex}.modal{width:min(470px,100%);max-height:min(86vh,800px);overflow:auto;background:var(--paper);border-radius:24px;padding:22px;box-shadow:var(--shadow);animation:pop .16s ease-out}.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.modal h3{margin:0;color:var(--deep);font:600 23px Georgia,serif}.close{width:34px;height:34px;border-radius:50%;background:#edf0e8;color:var(--deep);font-size:19px}.modal .date{font-size:11px;color:#8d9487;margin:6px 0 18px}.section-title{font-size:12px;font-weight:800;color:var(--muted);margin:14px 0 8px}.checkrow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #f0f0e9;font-size:14px}.checkrow input{accent-color:var(--green);width:17px;height:17px}.status{display:inline-block;margin-top:16px;padding:7px 10px;border-radius:20px;background:#edf0e8;color:var(--deep);font-size:11px;font-weight:700}
+@keyframes pop{from{transform:translateY(8px) scale(.98);opacity:.5}to{transform:none;opacity:1}}
+@media(min-width:850px){.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(340px,.7fr);gap:16px;align-items:start}.layout .panel{margin-bottom:0}.grid-panel{grid-row:span 2}}
+@media(max-width:520px){.app{padding:18px 12px 40px}.panel{padding:14px;border-radius:18px}.brand h1{font-size:27px}.entry-grid{gap:8px}.month-controls{width:100%;justify-content:space-between}.month-controls select{flex:1;min-width:0}.toolbar{align-items:flex-start}.chart-row{grid-template-columns:25px minmax(0,1fr) 31px}.plot{height:165px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><h1>Daily Index</h1><p>YOUR PERSONAL HABIT DASHBOARD</p></div><span class="pill">Earthy minimal</span></header>
+<div class="layout">
+<section class="panel grid-panel">
+ <div class="toolbar"><div><h2>Master Grid</h2><div class="sub" id="month-caption">Monthly habit overview</div></div>
+ <div class="month-controls"><button class="navbtn" id="prev" aria-label="Previous month">‹</button><select id="month" aria-label="Month"></select><select id="year" aria-label="Year"></select><button class="navbtn" id="next" aria-label="Next month">›</button></div></div>
+ <div class="filters" id="filters"></div>
+ <div class="grid-scroll"><div class="habit-grid" id="grid"></div></div>
+ <div class="legend"><span><i class="dot" style="background:#e3e9dc"></i>Not done</span><span><i class="dot" style="background:#dcc36f"></i>Partial</span><span><i class="dot" style="background:#55765b"></i>Complete</span><span><i class="dot" style="background:#c66d63"></i>Outside goal</span></div>
+ <div class="note">Tap a cell to open its checklist or daily status. Scroll horizontally to see every day.</div>
+</section>
+<section class="panel">
+ <div class="toolbar"><div><h2>Numerical History</h2><div class="sub">One graph · shared dates · two independent axes</div></div></div>
+ <div class="chart-legend"><span><i class="swatch" style="background:#82977b"></i>Sleep hours</span><span><i class="swatch" style="background:#b69d7a"></i>Screen time</span><span><i class="swatch" style="background:#c66d63"></i>Outside goal</span></div>
+ <div class="chart-wrap"><div class="chart-labels"><span style="color:#82977b">SLEEP · 0–12 HRS</span><span style="color:#a48b68">SCREEN TIME · 0–15 HRS</span></div>
+ <div class="chart-row"><div class="axis" id="sleep-axis"></div><svg class="plot" id="plot" viewBox="0 0 620 190" preserveAspectRatio="none" role="img" aria-label="Sleep and screen time with independent vertical axes"></svg><div class="axis right" id="screen-axis"></div></div>
+ <div class="xlabels"><span>1</span><span id="mid-day">15</span><span id="last-day">31</span></div></div>
+ <div class="selected-date" id="entry-date"></div>
+ <div class="entry-grid"><div class="field"><label style="color:#82977b" for="sleep-input">Sleep hours</label><input id="sleep-input" type="number" min="0" max="12" step=".1" placeholder="e.g. 7.5"><small>Goal: 7 hours or more</small></div>
+ <div class="field"><label style="color:#a48b68" for="screen-input">Screen time (hours)</label><input id="screen-input" type="number" min="0" max="15" step=".1" placeholder="e.g. 5.5"><small>Goal: 10 hours or less</small></div></div>
+ <button class="save" id="save">Save selected day's entries</button>
+ <div class="note">Red line segments indicate sleep below 7 hours or screen time above 10 hours. No entry stays blank.</div>
+</section>
+<section class="panel"><div class="toolbar"><div><h2>Quick guide</h2><div class="sub">How automatic habits work</div></div></div>
+ <div class="checkrow"><span class="dot" style="background:#c66d63"></span><span>Sleep below 7 hours → Sleep Goal is red</span></div>
+ <div class="checkrow"><span class="dot" style="background:#55765b"></span><span>Sleep 7 hours or more → Sleep Goal is green</span></div>
+ <div class="checkrow"><span class="dot" style="background:#c66d63"></span><span>Screen time above 10 hours → Limit Screen Time is red</span></div>
+ <div class="checkrow"><span class="dot" style="background:#55765b"></span><span>Screen time 10 hours or less → Limit Screen Time is green</span></div>
+ <div class="note">Your entries and habit checklists are stored in this browser on this device.</div>
+</section>
+</div>
+<footer>Daily Index · Personal demo · Data stays on this device</footer>
+</div>
+<div class="backdrop" id="backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><h3 id="modal-title">Habit</h3><div class="date" id="modal-date"></div></div><button class="close" id="close" aria-label="Close">×</button></div><div id="modal-content"></div><div class="status" id="modal-status"></div></div></div>
+<script>
+const habits=[
+{id:"skincare",name:"Skincare",cat:"Appearance & Wellness",subs:["Morning · Clean","Morning · Toner","Morning · Vitamin C","Morning · Essence","Morning · Lotion","Morning · Sunscreen","Night · Clean","Night · Toner","Night · Essence","Night · Lotion"]},
+{id:"workout",name:"Workout + mobility",cat:"Appearance & Wellness",subs:["Strength training","Stretching / mobility","Core training"]},
+{id:"vitamins",name:"Take vitamins",cat:"Appearance & Wellness",subs:[]},
+{id:"chess",name:"Chess practice",cat:"Learning & Practice",subs:[]},
+{id:"language",name:"Language learning",cat:"Learning & Practice",subs:[]},
+{id:"instrument",name:"Instrument practice",cat:"Learning & Practice",subs:["Guitar","Bass","Piano"]},
+{id:"screen-auto",name:"Limit screen time",cat:"Lifestyle",auto:"screen"},
+{id:"sleep-auto",name:"Sleep Goal",cat:"Lifestyle",auto:"sleep"}
+];
+const categories=["All","Appearance & Wellness","Learning & Practice","Lifestyle"];
+const now=new Date();let viewYear=now.getFullYear(),viewMonth=now.getMonth(),selectedDay=now.getDate(),activeCategory="All",activeHabit=null;
+let store={entries:{},checks:{}};
+try{store=JSON.parse(localStorage.getItem("daily-index-v1"))||store}catch(e){}
+function persist(){localStorage.setItem("daily-index-v1",JSON.stringify(store))}
+const key=(d)=>`${viewYear}-${String(viewMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+function dateLabel(d){return new Date(viewYear,viewMonth,d).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})}
+function dayCount(){return new Date(viewYear,viewMonth+1,0).getDate()}
+function status(h,d){let k=key(d),entry=store.entries[k]||{};if(h.auto==="sleep")return entry.sleep==null? "empty":entry.sleep<7?"bad":"done";if(h.auto==="screen")return entry.screen==null?"empty":entry.screen>10?"bad":"done";if(h.subs){let n=h.subs.filter((_,i)=>store.checks[`${k}|${h.id}|${i}`]).length;return n===0?"empty":n===h.subs.length?"done":"partial"}return store.checks[`${k}|${h.id}`]?"done":"empty"}
+function buildSelectors(){const m=document.getElementById("month"),y=document.getElementById("year");m.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2024,i,1).toLocaleString(undefined,{month:"long"})}</option>`).join("");y.innerHTML=Array.from({length:31},(_,i)=>`<option value="${now.getFullYear()-15+i}">${now.getFullYear()-15+i}</option>`).join("");m.value=viewMonth;y.value=viewYear;m.onchange=()=>{viewMonth=+m.value;selectedDay=Math.min(selectedDay,dayCount());render()};y.onchange=()=>{viewYear=+y.value;render()}}
+function changeMonth(n){let d=new Date(viewYear,viewMonth+n,1);viewYear=d.getFullYear();viewMonth=d.getMonth();selectedDay=Math.min(selectedDay,dayCount());render()}
+document.getElementById("prev").onclick=()=>changeMonth(-1);document.getElementById("next").onclick=()=>changeMonth(1);
+function renderFilters(){document.getElementById("filters").innerHTML=categories.map(c=>`<button class="filter ${c===activeCategory?"active":""}" data-cat="${c}">${c==="Appearance & Wellness"?"Wellness":c==="Learning & Practice"?"Learning":c}</button>`).join("");document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;render()})}
+function renderGrid(){let n=dayCount(),list=habits.filter(h=>activeCategory==="All"||h.cat===activeCategory);let html=`<div class="grid-row header" style="--days:${n}"><div class="habit-label">HABIT</div>${Array.from({length:n},(_,i)=>`<div class="dayhead ${i+1===selectedDay?"today":""}">${i+1}</div>`).join("")}</div>`;for(let h of list){html+=`<div class="grid-row" style="--days:${n}"><div class="habit-label">${h.name}<small>${h.auto?"Automatic":h.subs?h.subs.length+" subchecks":"Daily habit"}</small></div>${Array.from({length:n},(_,i)=>{let d=i+1;return `<button class="cell ${status(h,d)}" data-h="${h.id}" data-d="${d}" aria-label="${h.name}, ${dateLabel(d)}"></button>`}).join("")}</div>`}document.getElementById("grid").innerHTML=html;document.querySelectorAll(".cell").forEach(b=>b.onclick=()=>openHabit(b.dataset.h,+b.dataset.d))}
+function openHabit(id,d){selectedDay=d;activeHabit=habits.find(h=>h.id===id);let k=key(d);document.getElementById("modal-title").textContent=activeHabit.name;document.getElementById("modal-date").textContent=dateLabel(d);let content=document.getElementById("modal-content");if(activeHabit.auto){let e=store.entries[k]||{},v=activeHabit.auto==="sleep"?e.sleep:e.screen;let rule=activeHabit.auto==="sleep"?"7 hours or more":"10 hours or less";content.innerHTML=`<p style="font-size:13px;color:#747d70">This habit is calculated automatically from your numerical entry.</p><div class="checkrow">${v==null?"No numerical entry yet":`Recorded: <strong>${v} ${activeHabit.auto==="sleep"?"hours of sleep":"hours of screen time"}</strong>`}</div><p style="font-size:12px;color:#858b7f">Goal: ${rule}. Edit the number in Numerical History below the grid.</p>`}else if(activeHabit.subs){let morning=activeHabit.id==="skincare";content.innerHTML=activeHabit.subs.map((s,i)=>{let checked=!!store.checks[`${k}|${id}|${i}`];let label=morning?s.replace("Morning · ","").replace("Night · ",""):s;let group=morning&&i===0?'<div class="section-title">☀️ MORNING</div>':morning&&i===6?'<div class="section-title">🌙 NIGHT</div>':"";return `${group}<label class="checkrow"><input type="checkbox" data-i="${i}" ${checked?"checked":""}><span>${label}</span></label>`}).join("");content.querySelectorAll("input").forEach(input=>input.onchange=()=>{store.checks[`${k}|${id}|${input.dataset.i}`]=input.checked;persist();updateModalStatus();renderGrid()})}else{let checked=!!store.checks[`${k}|${id}`];content.innerHTML=`<label class="checkrow"><input type="checkbox" id="single" ${checked?"checked":""}><span>Mark ${activeHabit.name.toLowerCase()} complete</span></label>`;content.querySelector("#single").onchange=e=>{store.checks[`${k}|${id}`]=e.target.checked;persist();updateModalStatus();renderGrid()}}updateModalStatus();document.getElementById("backdrop").classList.add("open")}
+function updateModalStatus(){let s=status(activeHabit,selectedDay),el=document.getElementById("modal-status");el.textContent=s==="done"?"Complete":s==="partial"?"Partially complete":s==="bad"?"Outside goal":"Not started";el.style.background=s==="bad"?"#f5dfdc":s==="done"?"#e4ede1":s==="partial"?"#f4edcf":"#edf0e8";el.style.color=s==="bad"?"#a94f46":"#405c46"}
+function closeModal(){document.getElementById("backdrop").classList.remove("open");activeHabit=null;renderGrid()}
+document.getElementById("close").onclick=closeModal;document.getElementById("backdrop").onclick=e=>{if(e.target.id==="backdrop")closeModal()};document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+function drawChart(){let n=dayCount(),svg=document.getElementById("plot"),W=620,H=190,top=5,bottom=185;document.getElementById("sleep-axis").innerHTML=["12","10","8","6","4","2","0"].map(x=>`<span>${x}</span>`).join("");document.getElementById("screen-axis").innerHTML=["15","12.5","10","7.5","5","2.5","0"].map(x=>`<span>${x}</span>`).join("");document.getElementById("mid-day").textContent=Math.ceil(n/2);document.getElementById("last-day").textContent=n;
+let parts=[];for(let i=0;i<=6;i++){let y=top+(bottom-top)*i/6;parts.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#e5e7df" stroke-width="1"/>`)}
+function line(metric,max,threshold,baseColor,redWhen){let pts=[];for(let d=1;d<=n;d++){let e=store.entries[key(d)]||{},v=e[metric];if(v==null||!Number.isFinite(+v)){if(pts.length)drawSegments(pts);pts=[];continue}let x=n===1?0:(d-1)*W/(n-1),y=bottom-(+v/max)*(bottom-top);pts.push({x,y,v})}if(pts.length)drawSegments(pts);
+function drawSegments(p){if(p.length===1){let c=redWhen(p[0].v)?"#c66d63":baseColor;parts.push(`<circle cx="${p[0].x}" cy="${p[0].y}" r="3.5" fill="${c}"/>`);return}for(let i=1;i<p.length;i++){let a=p[i-1],b=p[i],bad=redWhen(a.v)||redWhen(b.v);parts.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${bad?"#c66d63":baseColor}" stroke-width="3" stroke-linecap="round"/>`)}for(let p1 of p)parts.push(`<circle cx="${p1.x}" cy="${p1.y}" r="3.2" fill="${redWhen(p1.v)?"#c66d63":baseColor}"/>`)}}
+line("sleep",12,7,"#82977b",v=>v<7);line("screen",15,10,"#b69d7a",v=>v>10);svg.innerHTML=parts.join("")}
+function syncEntryInputs(){let e=store.entries[key(selectedDay)]||{};document.getElementById("sleep-input").value=e.sleep??"";document.getElementById("screen-input").value=e.screen??"";document.getElementById("entry-date").textContent="Selected date: "+dateLabel(selectedDay)}
+document.getElementById("save").onclick=()=>{let s=document.getElementById("sleep-input").value,t=document.getElementById("screen-input").value;if(s!==""&&(+s<0||+s>12)){alert("Sleep must be between 0 and 12 hours.");return}if(t!==""&&(+t<0||+t>15)){alert("Screen time must be between 0 and 15 hours.");return}let k=key(selectedDay),e=store.entries[k]||{};if(s==="")delete e.sleep;else e.sleep=+s;if(t==="")delete e.screen;else e.screen=+t;store.entries[k]=e;persist();renderGrid();drawChart();syncEntryInputs()};
+function render(){document.getElementById("month").value=viewMonth;document.getElementById("year").value=viewYear;document.getElementById("month-caption").textContent=new Date(viewYear,viewMonth,1).toLocaleString(undefined,{month:"long",year:"numeric"})+" · "+dayCount()+" days";renderFilters();renderGrid();drawChart();syncEntryInputs()}
+buildSelectors();render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
